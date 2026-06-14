@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Collins Gallery | AI prompts library</title>
+  <!-- Google Fonts & simple icon library (Font Awesome) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    /* style.css embedded for single-file convenience but strictly separated in spirit */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    :root {
+      /* Light mode (default) */
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --border-light: #e2e8f0;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --badge-bg: #f1f5f9;
+      --icon-hover: #1e293b;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
+      --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.02);
+      --transition: all 0.2s ease;
+    }
+
+    body.dark {
+      --bg-page: #0f172a;
+      --bg-card: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --border-light: #334155;
+      --badge-bg: #2d3a4e;
+      --accent: #60a5fa;
+      --accent-hover: #3b82f6;
+      --icon-hover: #e2e8f0;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+      --shadow-md: 0 10px 20px rgba(0,0,0,0.3);
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-primary);
+      transition: var(--transition);
+      line-height: 1.5;
+      padding: 2rem 1.5rem;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      gap: 1rem;
+    }
+    .title-section h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .title-section p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+    .theme-toggle {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 2rem;
+      padding: 0.6rem 1.2rem;
+      cursor: pointer;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-primary);
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+    .theme-toggle:hover {
+      background: var(--badge-bg);
+    }
+
+    /* search + filters row */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .search-wrapper {
+      flex: 2;
+      min-width: 200px;
+      position: relative;
+    }
+    .search-wrapper i {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+    }
+    #searchInput {
+      width: 100%;
+      padding: 0.8rem 1rem 0.8rem 2.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 2rem;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      transition: var(--transition);
+      outline: none;
+    }
+    #searchInput:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+    }
+    .category-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+    .filter-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      padding: 0.5rem 1.2rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: var(--transition);
+      color: var(--text-secondary);
+    }
+    .filter-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    .filter-chip:hover:not(.active) {
+      background: var(--badge-bg);
+    }
+    .add-btn {
+      background: var(--accent);
+      border: none;
+      color: white;
+      padding: 0.7rem 1.4rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+    .add-btn:hover {
+      background: var(--accent-hover);
+      transform: scale(0.97);
+    }
+
+    /* grid */
+    .prompts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.8rem;
+      margin-top: 0.5rem;
+    }
+    .prompt-card {
+      background: var(--bg-card);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-light);
+      transition: transform 0.2s, box-shadow 0.2s;
+      animation: fadeInUp 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .prompt-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 30px -12px rgba(0,0,0,0.15);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.75rem;
+    }
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+    .card-actions {
+      display: flex;
+      gap: 0.6rem;
+    }
+    .card-actions button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+    .card-actions button:hover {
+      color: var(--accent);
+      transform: scale(1.05);
+    }
+    .favorite-btn i {
+      color: #facc15;
+    }
+    .favorite-btn .far {
+      color: var(--text-secondary);
+    }
+    .category-badge {
+      display: inline-block;
+      background: var(--badge-bg);
+      padding: 0.2rem 0.7rem;
+      border-radius: 1rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      width: fit-content;
+      color: var(--text-primary);
+    }
+    .prompt-text {
+      background: var(--bg-page);
+      padding: 0.9rem;
+      border-radius: 1rem;
+      font-size: 0.9rem;
+      margin: 0.8rem 0;
+      color: var(--text-secondary);
+      border-left: 3px solid var(--accent);
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .copy-btn {
+      margin-top: auto;
+      background: var(--accent);
+      border: none;
+      padding: 0.6rem;
+      border-radius: 2rem;
+      color: white;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 1rem;
+    }
+    .copy-btn:hover {
+      background: var(--accent-hover);
+    }
+    .empty-message {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    /* modal styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      visibility: hidden;
+      opacity: 0;
+      transition: visibility 0.2s, opacity 0.2s;
+    }
+    .modal-overlay.active {
+      visibility: visible;
+      opacity: 1;
+    }
+    .modal {
+      background: var(--bg-card);
+      border-radius: 1.5rem;
+      max-width: 500px;
+      width: 90%;
+      padding: 1.8rem;
+      box-shadow: 0 25px 40px rgba(0,0,0,0.3);
+      border: 1px solid var(--border-light);
+    }
+    .modal h3 {
+      margin-bottom: 1.2rem;
+    }
+    .modal input, .modal select, .modal textarea {
+      width: 100%;
+      padding: 0.7rem;
+      margin-bottom: 1rem;
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      border-radius: 1rem;
+      color: var(--text-primary);
+      outline: none;
+    }
+    .modal textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+    .modal-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.8rem;
+    }
+    .modal-buttons button {
+      padding: 0.5rem 1.2rem;
+      border-radius: 2rem;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .cancel-modal {
+      background: var(--badge-bg);
+      color: var(--text-primary);
+    }
+    .save-modal {
+      background: var(--accent);
+      color: white;
+    }
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @media (max-width: 640px) {
+      body {
+        padding: 1.2rem;
+      }
+      .prompts-grid {
+        grid-template-columns: 1fr;
+      }
+      .controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .add-btn {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="title-section">
+      <h1><i class="fas fa-magic"></i> Prompt Gallery</h1>
+      <p>Curate, favorite & manage your AI prompts</p>
+    </div>
+    <button class="theme-toggle" id="themeToggleBtn"><i class="fas fa-moon"></i> <span>Dark mode</span></button>
+  </div>
+
+  <div class="controls">
+    <div class="search-wrapper">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Search prompts by title or content...">
+    </div>
+    <div class="category-filters" id="categoryFiltersContainer">
+      <!-- dynamic category chips will be injected here -->
+    </div>
+    <button class="add-btn" id="addPromptBtn"><i class="fas fa-plus"></i> Add Prompt</button>
+  </div>
+
+  <div class="prompts-grid" id="promptsGrid">
+    <!-- prompt cards injected -->
+  </div>
+</div>
+
+<!-- Modal for add/edit -->
+<div id="modalOverlay" class="modal-overlay">
+  <div class="modal">
+    <h3 id="modalTitle">Add Prompt</h3>
+    <input type="text" id="promptTitle" placeholder="Prompt title" autocomplete="off">
+    <textarea id="promptContent" placeholder="Write your prompt content here..."></textarea>
+    <input type="text" id="promptCategory" placeholder="Category (e.g., Coding, Marketing, Creative)">
+    <div class="modal-buttons">
+      <button class="cancel-modal" id="cancelModalBtn">Cancel</button>
+      <button class="save-modal" id="saveModalBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- Data Model ----------
+  let prompts = [];           // array of prompt objects
+  let currentFilterCategory = "All";
+  let currentSearchQuery = "";
+  let editId = null;          // if not null -> editing mode
+
+  // DOM elements
+  const promptsGrid = document.getElementById('promptsGrid');
+  const searchInput = document.getElementById('searchInput');
+  const categoryFiltersContainer = document.getElementById('categoryFiltersContainer');
+  const addPromptBtn = document.getElementById('addPromptBtn');
+  const modalOverlay = document.getElementById('modalOverlay');
+  const modalTitle = document.getElementById('modalTitle');
+  const promptTitleInput = document.getElementById('promptTitle');
+  const promptContentInput = document.getElementById('promptContent');
+  const promptCategoryInput = document.getElementById('promptCategory');
+  const cancelModalBtn = document.getElementById('cancelModalBtn');
+  const saveModalBtn = document.getElementById('saveModalBtn');
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+  // ---------- Local Storage ----------
+  function loadFromStorage() {
+    const stored = localStorage.getItem('prompt_gallery');
+    if (stored) {
+      prompts = JSON.parse(stored);
+    } else {
+      // Seed sample data
+      prompts = [
+        { id: '1', title: 'Explain like I’m 5', content: 'Explain [concept] in simple terms, as if talking to a 5-year-old. Use analogies and avoid jargon.', category: 'Education', favorite: true },
+        { id: '2', title: 'Code review assistant', content: 'Review the following code for bugs, performance issues, and readability. Suggest improvements: [code snippet]', category: 'Coding', favorite: false },
+        { id: '3', title: 'Marketing Hook Generator', content: 'Generate 5 catchy hooks for a product that [description]. Make them urgent and benefit-driven.', category: 'Marketing', favorite: false },
+        { id: '4', title: 'Creative story starter', content: 'Write an opening paragraph for a sci-fi story where the main character discovers a hidden portal.', category: 'Creative', favorite: true }
+      ];
+    }
+  }
+
+  function saveToStorage() {
+    localStorage.setItem('prompt_gallery', JSON.stringify(prompts));
+  }
+
+  // Helper: generate short uuid
+  function generateId() {
+    return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+  }
+
+  // CRUD operations
+  function addPrompt(title, content, category) {
+    const newPrompt = {
+      id: generateId(),
+      title: title.trim(),
+      content: content.trim(),
+      category: category.trim() || "General",
+      favorite: false
+    };
+    prompts.unshift(newPrompt); // newest first
+    saveToStorage();
+    renderAll();
+  }
+
+  function updatePrompt(id, title, content, category) {
+    const index = prompts.findIndex(p => p.id === id);
+    if (index !== -1) {
+      prompts[index] = { ...prompts[index], title: title.trim(), content: content.trim(), category: category.trim() || "General" };
+      saveToStorage();
+      renderAll();
+    }
+  }
+
+  function deletePrompt(id) {
+    prompts = prompts.filter(p => p.id !== id);
+    saveToStorage();
+    renderAll();
+  }
+
+  function toggleFavorite(id) {
+    const prompt = prompts.find(p => p.id === id);
+    if (prompt) {
+      prompt.favorite = !prompt.favorite;
+      saveToStorage();
+      renderAll();
+    }
+  }
+
+  // ---------- Filtering logic ----------
+  function getFilteredPrompts() {
+    let filtered = [...prompts];
+    // search by title or content (case-insensitive)
+    if (currentSearchQuery.trim() !== "") {
+      const query = currentSearchQuery.toLowerCase();
+      filtered = filtered.filter(p => p.title.toLowerCase().includes(query) || p.content.toLowerCase().includes(query));
+    }
+    // category filter (All shows everything)
+    if (currentFilterCategory !== "All") {
+      filtered = filtered.filter(p => p.category === currentFilterCategory);
+    }
+    // optional: sort by favorite first, then by newest (but keeping id order as inserted, but we can show favorites first)
+    filtered.sort((a,b) => (b.favorite === a.favorite) ? 0 : b.favorite ? 1 : -1);
+    return filtered;
+  }
+
+  // extract all unique categories from prompts
+  function getAllCategories() {
+    const cats = prompts.map(p => p.category).filter(c => c && c.trim() !== "");
+    return [...new Set(cats)].sort();
+  }
+
+  // render category chips
+  function renderCategoryFilters() {
+    const categories = getAllCategories();
+    let chipsHTML = `<div class="filter-chip ${currentFilterCategory === 'All' ? 'active' : ''}" data-category="All">All</div>`;
+    categories.forEach(cat => {
+      chipsHTML += `<div class="filter-chip ${currentFilterCategory === cat ? 'active' : ''}" data-category="${cat.replace(/"/g, '&quot;')}">${cat}</div>`;
+    });
+    categoryFiltersContainer.innerHTML = chipsHTML;
+    // attach event listeners to chips
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', (e) => {
+        const category = chip.getAttribute('data-category');
+        currentFilterCategory = category;
+        renderCategoryFilters();   // re-render to update active state
+        renderPromptsCards();
+      });
+    });
+  }
+
+  // render prompt cards (grid)
+  function renderPromptsCards() {
+    const filtered = getFilteredPrompts();
+    if (filtered.length === 0) {
+      promptsGrid.innerHTML = `<div class="empty-message"><i class="fas fa-folder-open"></i> No prompts found. Create a new prompt!</div>`;
+      return;
+    }
+    let cardsHtml = "";
+    filtered.forEach(prompt => {
+      const favoriteIcon = prompt.favorite ? '<i class="fas fa-star" style="color:#facc15;"></i>' : '<i class="far fa-star"></i>';
+      cardsHtml += `
+        <div class="prompt-card" data-id="${prompt.id}">
+          <div class="card-header">
+            <div class="card-title">${escapeHtml(prompt.title)}</div>
+            <div class="card-actions">
+              <button class="favorite-btn" data-id="${prompt.id}" title="Favorite">${favoriteIcon}</button>
+              <button class="edit-btn" data-id="${prompt.id}" title="Edit"><i class="fas fa-edit"></i></button>
+              <button class="delete-btn" data-id="${prompt.id}" title="Delete"><i class="fas fa-trash-alt"></i></button>
+            </div>
+          </div>
+          <div class="category-badge">${escapeHtml(prompt.category)}</div>
+          <div class="prompt-text">${escapeHtml(prompt.content.length > 180 ? prompt.content.substring(0,180)+'...' : prompt.content)}</div>
+          <button class="copy-btn" data-id="${prompt.id}" data-copy="${escapeHtml(prompt.content).replace(/"/g, '&quot;')}"><i class="fas fa-copy"></i> Copy Prompt</button>
+        </div>
+      `;
+    });
+    promptsGrid.innerHTML = cardsHtml;
+
+    // attach card-specific event listeners
+    document.querySelectorAll('.favorite-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute('data-id');
+        toggleFavorite(id);
+      });
+    });
+    document.querySelectorAll('.edit-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = btn.getAttribute('data-id');
+        openEditModal(id);
+      });
+    });
+    document.querySelectorAll('.delete-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = btn.getAttribute('data-id');
+        if (confirm('Delete this prompt permanently?')) {
+          deletePrompt(id);
+        }
+      });
+    });
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        const id = btn.getAttribute('data-id');
+        const promptObj = prompts.find(p => p.id === id);
+        if (promptObj) {
+          try {
+            await navigator.clipboard.writeText(promptObj.content);
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            setTimeout(() => { btn.innerHTML = originalHTML; }, 1500);
+          } catch (err) {
+            alert('Unable to copy');
+          }
+        }
+      });
+    });
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+      return c;
+    });
+  }
+
+  function renderAll() {
+    renderCategoryFilters();
+    renderPromptsCards();
+  }
+
+  // Modal handling (Add / Edit)
+  function openAddModal() {
+    editId = null;
+    modalTitle.innerText = "Add Prompt";
+    promptTitleInput.value = "";
+    promptContentInput.value = "";
+    promptCategoryInput.value = "";
+    modalOverlay.classList.add('active');
+  }
+
+  function openEditModal(id) {
+    const prompt = prompts.find(p => p.id === id);
+    if (prompt) {
+      editId = id;
+      modalTitle.innerText = "Edit Prompt";
+      promptTitleInput.value = prompt.title;
+      promptContentInput.value = prompt.content;
+      promptCategoryInput.value = prompt.category;
+      modalOverlay.classList.add('active');
+    }
+  }
+
+  function closeModal() {
+    modalOverlay.classList.remove('active');
+    editId = null;
+  }
+
+  function saveModal() {
+    const title = promptTitleInput.value.trim();
+    const content = promptContentInput.value.trim();
+    const category = promptCategoryInput.value.trim();
+    if (!title) {
+      alert("Title is required");
+      return;
+    }
+    if (!content) {
+      alert("Prompt content cannot be empty");
+      return;
+    }
+    if (editId) {
+      updatePrompt(editId, title, content, category);
+    } else {
+      addPrompt(title, content, category);
+    }
+    closeModal();
+  }
+
+  // search event & realtime
+  function handleSearch() {
+    currentSearchQuery = searchInput.value;
+    renderPromptsCards();
+  }
+
+  // ---------- Theme mode (dark/light) ----------
+  function initTheme() {
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+      document.body.classList.add('dark');
+      updateThemeIcon(true);
+    } else {
+      document.body.classList.remove('dark');
+      updateThemeIcon(false);
+    }
+  }
+  function updateThemeIcon(isDark) {
+    const icon = themeToggleBtn.querySelector('i');
+    const span = themeToggleBtn.querySelector('span');
+    if (isDark) {
+      icon.className = 'fas fa-sun';
+      span.innerText = 'Light mode';
+    } else {
+      icon.className = 'fas fa-moon';
+      span.innerText = 'Dark mode';
+    }
+  }
+  function toggleTheme() {
+    if (document.body.classList.contains('dark')) {
+      document.body.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+      updateThemeIcon(false);
+    } else {
+      document.body.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
+      updateThemeIcon(true);
+    }
+  }
+
+  // event listeners
+  function bindGlobalEvents() {
+    addPromptBtn.addEventListener('click', openAddModal);
+    cancelModalBtn.addEventListener('click', closeModal);
+    saveModalBtn.addEventListener('click', saveModal);
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) closeModal();
+    });
+    searchInput.addEventListener('input', handleSearch);
+    themeToggleBtn.addEventListener('click', toggleTheme);
+  }
+
+  // Initialize application
+  function init() {
+    loadFromStorage();
+    bindGlobalEvents();
+    initTheme();
+    // Set default filter to all, empty search
+    currentFilterCategory = "All";
+    currentSearchQuery = "";
+    searchInput.value = "";
+    renderAll();
+  }
+
+  init();
+</script>
+</body>
+</html>
